@@ -52,8 +52,8 @@ function scoreRow(label, value) {
   return `<tr>
   <td style="padding:6px 0;font:600 13px ${FONT};color:${C.ink};width:110px">${label}</td>
   <td style="padding:6px 12px">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr>
-      ${v > 0 ? `<td width="${v}%" style="background:${C.blue};height:10px;font-size:0;line-height:0;border-radius:2px">&nbsp;</td>` : ''}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse"><tr>
+      ${v > 0 ? `<td width="${v}%" style="width:${v}%;background:${C.blue};height:10px;font-size:0;line-height:0;border-radius:2px">&nbsp;</td>` : ''}
       ${v < 100 ? `<td style="background:${C.line};height:10px;font-size:0;line-height:0">&nbsp;</td>` : ''}
     </tr></table>
   </td>
@@ -65,7 +65,7 @@ function answerRow(label, value) {
   const items = list(value);
   const shown = items.length > 1
     ? items.map((x) => `<div style="padding:1px 0">• ${esc(x)}</div>`).join('')
-    : esc(value) || `<span style="color:${C.grey}">Not answered</span>`;
+    : esc(value) || 'Not answered';
   return `<tr>
   <td valign="top" style="padding:9px 16px 9px 0;border-top:1px solid ${C.line};font:500 13px/1.45 ${FONT};color:${C.grey};width:42%">${esc(label)}</td>
   <td valign="top" style="padding:9px 0;border-top:1px solid ${C.line};font:600 14px/1.45 ${FONT};color:${C.ink}">${shown}</td>
@@ -90,7 +90,7 @@ export function buildEmail(d, submittedAt = new Date()) {
     <p style="margin:3px 0 0;font:500 14px ${FONT};color:${C.grey}">${esc([d.role, d.company].filter(Boolean).join(' · '))}</p>
     <p style="margin:12px 0 0;font:600 14px ${FONT}">
       ${d.email ? `<a href="mailto:${esc(d.email)}" style="color:${C.blue};text-decoration:none">${esc(d.email)}</a>` : ''}
-      ${d.phone ? `<span style="color:${C.grey}">&nbsp;·&nbsp;</span><a href="tel:${esc(d.phone.replace(/\s+/g, ''))}" style="color:${C.blue};text-decoration:none">${esc(d.phone)}</a>` : ''}
+      ${d.phone ? `&nbsp;·&nbsp;<a href="tel:${esc(d.phone.replace(/\s+/g, ''))}" style="color:${C.blue};text-decoration:none">${esc(d.phone)}</a>` : ''}
     </p>
     <p style="margin:10px 0 0;font:500 12px ${FONT};color:${C.grey}">${d.updates === 'Yes' ? 'Opted in to occasional updates from ATF' : 'Did not opt in to updates: reply about this enquiry only'}</p>
     ${d.message ? `<p style="margin:14px 0 0;padding:12px 14px;background:#fff;border-left:3px solid ${C.blue};font:400 14px/1.5 ${FONT};color:${C.ink};white-space:pre-wrap">${esc(d.message)}</p>` : ''}
@@ -107,12 +107,14 @@ export function buildEmail(d, submittedAt = new Date()) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:${C.soft}"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;max-width:600px;background:#fff;border-radius:4px;overflow:hidden">
   <tr><td style="background:${C.black};padding:18px 28px">
-    <span style="font:700 22px ${FONT};letter-spacing:2px;color:#fff">ATF</span>
-    <span style="font:500 11px ${MONO};letter-spacing:1.5px;color:${C.light};text-transform:uppercase;padding-left:10px">Monitoring fit check</span>
+    <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr>
+      <td style="font:700 22px ${FONT};letter-spacing:2px;color:#ffffff;padding-right:12px">ATF</td>
+      <td style="font:500 11px ${MONO};letter-spacing:1.5px;color:${C.light};text-transform:uppercase">Monitoring fit check</td>
+    </tr></table>
   </td></tr>
   <tr><td style="padding:28px 28px 8px">
     <p style="margin:0;font:600 11px ${MONO};letter-spacing:1.5px;text-transform:uppercase;color:${C.blue}">Result</p>
-    <p style="margin:6px 0 0;font:700 26px/1.2 ${FONT};color:${C.ink}">${esc(tier.label)} <span style="color:${C.blue}">${pct(d.score_total)}%</span></p>
+    <p style="margin:6px 0 0;font:700 26px/1.2 ${FONT};color:${C.ink}">${esc(tier.label)} · ${pct(d.score_total)}%</p>
     ${tier.note ? `<p style="margin:8px 0 0;font:400 14px/1.5 ${FONT};color:${C.grey}">${esc(tier.note)}</p>` : ''}
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-top:18px">
       ${scoreRow('Need', d.score_need)}${scoreRow('Fit', d.score_fit)}${scoreRow('Momentum', d.score_momentum)}
