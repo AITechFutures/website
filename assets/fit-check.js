@@ -75,12 +75,23 @@
     if (t.checked && t.hasAttribute('data-exclusive')) boxes.forEach(function (b) { if (b !== t) b.checked = false; });
     else if (t.checked) boxes.forEach(function (b) { if (b.hasAttribute('data-exclusive')) b.checked = false; });
     var max = +s.getAttribute('data-max');
-    if (max) {
-      var n = boxes.filter(function (b) { return b.checked; }).length;
-      boxes.forEach(function (b) { b.disabled = !b.checked && n >= max; });
-    }
+    var n = boxes.filter(function (b) { return b.checked; }).length;
+    if (max) boxes.forEach(function (b) { b.disabled = !b.checked && n >= max; });
+    var note = '';
+    if (t.checked && t.hasAttribute('data-exclusive')) note = 'This option replaces the others';
+    else if (max && n >= max) note = n + ' selected · the most you can choose. Untick one to change';
+    else if (n) note = n + ' selected' + (max ? ' of up to ' + max : ' · choose as many as apply');
+    selNote(s, note);
     err.textContent = '';
   });
+
+  // A live count under each multi-choice question, so it's clear more than one answer is allowed.
+  function selNote(s, text) {
+    var p = s.querySelector('.fc-sel');
+    if (!p) { p = document.createElement('p'); p.className = 'fc-sel'; p.setAttribute('aria-live', 'polite'); s.appendChild(p); }
+    p.textContent = text;
+  }
+  steps.forEach(function (s) { if (s.hasAttribute('data-multi')) selNote(s, ''); });
 
   // Enter in a text field should not submit the form early.
   form.addEventListener('keydown', function (e) {

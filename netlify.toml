@@ -1,0 +1,17 @@
+# The site is published from the repo root (no build step). This file only:
+#  - points Netlify at the serverless function that emails fit-check reports
+#  - stops the function's source and this config from being served as pages
+[functions]
+  directory = "netlify/functions"
+
+[[redirects]]
+  from = "/netlify/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/netlify.toml"
+  to = "/404.html"
+  status = 404
+  force = true
