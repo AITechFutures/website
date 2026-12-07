@@ -2,8 +2,10 @@
 // For the "fit-check" form it emails a formatted report through Resend (https://resend.com).
 // Netlify environment variables (Project configuration → Environment variables):
 //   RESEND_API_KEY  required, secret
-//   FITCHECK_TO     optional, comma-separated recipients (default hello@aitechfutures.com)
-//   FITCHECK_FROM   optional (default "ATF website <fitcheck@aitechfutures.com>"; the domain must be verified in Resend)
+//   FITCHECK_TO     recipient(s), comma-separated (default hello@aitechfutures.com)
+//   FITCHECK_FROM   optional sender. Default "ATF fit check <onboarding@resend.dev>", which needs no DNS changes but
+//                   can only deliver to the email address the Resend account was created with, so FITCHECK_TO must be
+//                   that address. Once aitechfutures.com is verified in Resend, set e.g. "ATF website <fitcheck@aitechfutures.com>".
 
 const TIERS = {
   strong: { label: 'Strong candidate', note: 'Clear need, good fit and momentum to act. Suggest a call to scope a pilot.' },
@@ -154,7 +156,7 @@ export const handler = async (event) => {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      from: process.env.FITCHECK_FROM || 'ATF website <fitcheck@aitechfutures.com>',
+      from: process.env.FITCHECK_FROM || 'ATF fit check <onboarding@resend.dev>',
       to: (process.env.FITCHECK_TO || 'hello@aitechfutures.com').split(',').map((s) => s.trim()),
       subject: mail.subject,
       html: mail.html,
